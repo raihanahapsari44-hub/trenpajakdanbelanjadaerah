@@ -1,0 +1,213 @@
+
+<h2 class="sr-only">Grafik gabungan tren total belanja daerah dan penerimaan pajak Kabupaten Lombok Tengah 2022–2026, dengan proyeksi 2025 dan 2026.</h2>
+
+<style>
+.kab-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin: 0 0 2px; }
+.kab-sub   { font-size: 11px; color: var(--color-text-secondary); margin: 0; }
+.badge-proy { font-size: 10px; padding: 2px 8px; border-radius: 4px; background: #F1EFE8; color: #444441; font-weight: 500; margin-left: 6px; vertical-align: middle; }
+</style>
+
+<div style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
+  <div>
+    <p style="font-size:15px; font-weight:500; color:var(--color-text-primary); margin:0 0 2px;">Belanja daerah & pajak — Lombok Tengah</p>
+    <p style="font-size:12px; color:var(--color-text-secondary); margin:0;">Realisasi 2022–2024 · Proyeksi 2025–2026</p>
+  </div>
+  <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
+    <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--color-text-secondary);">
+      <span style="width:28px;height:3px;background:#185FA5;border-radius:2px;display:inline-block;"></span>Total belanja
+    </span>
+    <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--color-text-secondary);">
+      <span style="width:28px;height:3px;background:#0F6E56;border-radius:2px;display:inline-block;"></span>Pajak daerah
+    </span>
+    <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--color-text-secondary);">
+      <span style="width:22px;height:0;border-top:2.5px dashed #888780;display:inline-block;"></span>Proyeksi
+    </span>
+  </div>
+</div>
+
+<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px,1fr)); gap:10px; margin-bottom:1.25rem;">
+  <div style="background:var(--color-background-secondary); border-radius:8px; padding:12px 14px;">
+    <p class="kab-sub">Belanja 2026 (proy.)</p>
+    <p class="kab-title">Rp 2,88 T</p>
+    <p style="font-size:11px; color:#3B6D11; margin:3px 0 0;">+4,9% dari 2025</p>
+  </div>
+  <div style="background:var(--color-background-secondary); border-radius:8px; padding:12px 14px;">
+    <p class="kab-sub">Pajak 2026 (proy.)</p>
+    <p class="kab-title">Rp 184,7 M</p>
+    <p style="font-size:11px; color:#3B6D11; margin:3px 0 0;">+16,2% dari 2025</p>
+  </div>
+  <div style="background:var(--color-background-secondary); border-radius:8px; padding:12px 14px;">
+    <p class="kab-sub">Rasio pajak/belanja 2024</p>
+    <p class="kab-title">5,65%</p>
+    <p style="font-size:11px; color:var(--color-text-secondary); margin:3px 0 0;">vs 4,96% di 2022</p>
+  </div>
+  <div style="background:var(--color-background-secondary); border-radius:8px; padding:12px 14px;">
+    <p class="kab-sub">Tumbuh pajak 2022–2026</p>
+    <p class="kab-title">+57,6%</p>
+    <p style="font-size:11px; color:var(--color-text-secondary); margin:3px 0 0;">vs belanja +21,9%</p>
+  </div>
+</div>
+
+<div style="position:relative; width:100%; height:340px;">
+  <canvas id="combo" role="img" aria-label="Grafik garis ganda: total belanja daerah (triliunan rupiah, sumbu kiri) dan pajak daerah (miliaran rupiah, sumbu kanan) Lombok Tengah 2022 hingga 2026. Belanja: 2,36T · 2,26T · 2,62T · 2,76T · 2,88T. Pajak: 117,2M · 147,2M · 147,8M · 159,0M · 184,7M.">Belanja: 2,36T–2,88T. Pajak: 117,2M–184,7M (2022–2026).</canvas>
+</div>
+
+<div style="margin-top:12px; border-top:0.5px solid var(--color-border-tertiary); padding-top:10px; display:flex; gap:20px; flex-wrap:wrap;">
+  <div style="font-size:11px; color:var(--color-text-secondary); display:flex; align-items:center; gap:5px;">
+    <span style="width:10px; height:10px; border-radius:50%; background:#185FA5; display:inline-block;"></span>
+    Sumbu kiri — belanja (triliun Rp)
+  </div>
+  <div style="font-size:11px; color:var(--color-text-secondary); display:flex; align-items:center; gap:5px;">
+    <span style="width:10px; height:10px; border-radius:50%; background:#0F6E56; display:inline-block;"></span>
+    Sumbu kanan — pajak (miliar Rp)
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const labels = ['2022','2023','2024','2025','2026'];
+
+const belReal = [2364532554209.97, 2261190989048.23, 2617596128124.98, null, null];
+const belProy = [null, null, 2617596128124.98, 2756142635465.31, 2881368693781.19];
+const pajReal = [117205990172.47, 147240146529.07, 147784376217.21, null, null];
+const pajProy = [null, null, 147784376217.21, 158980235562.03, 184674435455.35];
+
+const fmtBel = v => v == null ? null : +(v/1e12).toFixed(3);
+const fmtPaj = v => v == null ? null : +(v/1e9).toFixed(2);
+
+new Chart(document.getElementById('combo'), {
+  data: {
+    labels,
+    datasets: [
+      {
+        type: 'line',
+        label: 'Belanja realisasi',
+        data: belReal.map(fmtBel),
+        yAxisID: 'yBel',
+        borderColor: '#185FA5',
+        backgroundColor: 'rgba(24,95,165,0.08)',
+        borderWidth: 2.5,
+        pointRadius: [6,6,6,0,0],
+        pointBackgroundColor: '#185FA5',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        fill: true,
+        tension: 0.4,
+        spanGaps: false,
+        order: 2,
+      },
+      {
+        type: 'line',
+        label: 'Belanja proyeksi',
+        data: belProy.map(fmtBel),
+        yAxisID: 'yBel',
+        borderColor: '#185FA5',
+        backgroundColor: 'rgba(24,95,165,0.04)',
+        borderWidth: 2.5,
+        borderDash: [7,4],
+        pointRadius: [0,0,0,6,6],
+        pointBackgroundColor: '#fff',
+        pointBorderColor: '#185FA5',
+        pointBorderWidth: 2,
+        fill: true,
+        tension: 0.4,
+        spanGaps: false,
+        order: 2,
+      },
+      {
+        type: 'line',
+        label: 'Pajak realisasi',
+        data: pajReal.map(fmtPaj),
+        yAxisID: 'yPaj',
+        borderColor: '#0F6E56',
+        backgroundColor: 'rgba(15,110,86,0.08)',
+        borderWidth: 2.5,
+        pointRadius: [6,6,6,0,0],
+        pointStyle: 'rectRot',
+        pointBackgroundColor: '#0F6E56',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        fill: true,
+        tension: 0.4,
+        spanGaps: false,
+        order: 1,
+      },
+      {
+        type: 'line',
+        label: 'Pajak proyeksi',
+        data: pajProy.map(fmtPaj),
+        yAxisID: 'yPaj',
+        borderColor: '#0F6E56',
+        backgroundColor: 'rgba(15,110,86,0.04)',
+        borderWidth: 2.5,
+        borderDash: [7,4],
+        pointRadius: [0,0,0,6,6],
+        pointStyle: 'rectRot',
+        pointBackgroundColor: '#fff',
+        pointBorderColor: '#0F6E56',
+        pointBorderWidth: 2,
+        fill: true,
+        tension: 0.4,
+        spanGaps: false,
+        order: 1,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#1B2A4A',
+        titleColor: '#fff',
+        bodyColor: 'rgba(255,255,255,0.8)',
+        padding: 12,
+        cornerRadius: 8,
+        callbacks: {
+          label: ctx => {
+            if (ctx.raw == null) return null;
+            if (ctx.dataset.yAxisID === 'yBel') return ' Belanja: Rp ' + ctx.raw.toFixed(2) + ' T';
+            return ' Pajak: Rp ' + ctx.raw.toFixed(1) + ' M';
+          }
+        }
+      },
+      annotation: {}
+    },
+    scales: {
+      x: {
+        grid: { color: 'rgba(128,128,128,0.08)', lineWidth: 1 },
+        ticks: { font: { size: 13, weight: '500' }, autoSkip: false, color: '#888780' },
+        border: { color: 'rgba(128,128,128,0.15)' }
+      },
+      yBel: {
+        type: 'linear',
+        position: 'left',
+        min: 1.9,
+        max: 3.2,
+        grid: { color: 'rgba(24,95,165,0.1)', lineWidth: 1 },
+        ticks: {
+          font: { size: 11 },
+          color: '#185FA5',
+          callback: v => 'Rp ' + v.toFixed(2) + ' T'
+        },
+        border: { color: 'rgba(24,95,165,0.2)', width: 1.5 }
+      },
+      yPaj: {
+        type: 'linear',
+        position: 'right',
+        min: 90,
+        max: 220,
+        grid: { drawOnChartArea: false },
+        ticks: {
+          font: { size: 11 },
+          color: '#0F6E56',
+          callback: v => v + ' M'
+        },
+        border: { color: 'rgba(15,110,86,0.2)', width: 1.5 }
+      }
+    }
+  }
+});
+</script>
